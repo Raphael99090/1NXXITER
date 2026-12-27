@@ -28,15 +28,26 @@ local lastTouchPos = nil
 function FreeCam:Toggle(state)
     self.Settings.Enabled = state
     local Camera = workspace.CurrentCamera
-    if not Camera then return end
+    if not Camera then
+        return
+    end
 
     if state then
-        if Conn then Conn:Disconnect() Conn = nil end
-        if LookConn then LookConn:Disconnect() LookConn = nil end
-        if TouchEndConn then TouchEndConn:Disconnect() TouchEndConn = nil end
+        if Conn then
+            Conn:Disconnect()
+            Conn = nil
+        end
+        if LookConn then
+            LookConn:Disconnect()
+            LookConn = nil
+        end
+        if TouchEndConn then
+            TouchEndConn:Disconnect()
+            TouchEndConn = nil
+        end
 
         Camera.CameraType = Enum.CameraType.Scriptable
-        
+
         local Controls = nil
         pcall(function()
             local pm = LocalPlayer.PlayerScripts:WaitForChild("PlayerModule", 1)
@@ -46,7 +57,7 @@ function FreeCam:Toggle(state)
                 Controls:Enable()
             end
         end)
-        
+
         if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
             LocalPlayer.Character.HumanoidRootPart.Anchored = true
         end
@@ -70,7 +81,9 @@ function FreeCam:Toggle(state)
 
         Conn = RunService.RenderStepped:Connect(function(dt)
             local cam = workspace.CurrentCamera
-            if not cam then return end
+            if not cam then
+                return
+            end
 
             local delta = UserInputService:GetMouseDelta()
             if delta.Magnitude == 0 then
@@ -83,33 +96,56 @@ function FreeCam:Toggle(state)
             cam.CFrame = CFrame.new(cam.CFrame.Position) * CFrame.Angles(0, Rot.X, 0) * CFrame.Angles(Rot.Y, 0, 0)
 
             local move = Vector3.new()
-            
+
             if Controls then
                 local joystickMove = Controls:GetMoveVector()
                 move = Vector3.new(joystickMove.X, 0, joystickMove.Z)
             else
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + Vector3.new(0,0,-1) end
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move + Vector3.new(0,0,1) end
-                if UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move + Vector3.new(-1,0,0) end
-                if UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + Vector3.new(1,0,0) end
+                if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                    move = move + Vector3.new(0, 0, -1)
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                    move = move + Vector3.new(0, 0, 1)
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                    move = move + Vector3.new(-1, 0, 0)
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                    move = move + Vector3.new(1, 0, 0)
+                end
             end
-            
-            if UserInputService:IsKeyDown(Enum.KeyCode.E) then move = move + Vector3.new(0,1,0) end
-            if UserInputService:IsKeyDown(Enum.KeyCode.Q) then move = move + Vector3.new(0,-1,0) end
-            
+
+            if UserInputService:IsKeyDown(Enum.KeyCode.E) then
+                move = move + Vector3.new(0, 1, 0)
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Q) then
+                move = move + Vector3.new(0, -1, 0)
+            end
+
             local mult = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and 4 or 1
             if move.Magnitude > 0 then
                 -- Normalize se for maior que 1 (evita andar muito rápido na diagonal no PC)
-                if move.Magnitude > 1 then move = move.Unit end
+                if move.Magnitude > 1 then
+                    move = move.Unit
+                end
                 cam.CFrame = cam.CFrame + cam.CFrame:VectorToWorldSpace(move * self.Settings.Speed * mult)
             end
         end)
     else
-        if Conn then Conn:Disconnect() Conn = nil end
-        if LookConn then LookConn:Disconnect() LookConn = nil end
-        if TouchEndConn then TouchEndConn:Disconnect() TouchEndConn = nil end
+        if Conn then
+            Conn:Disconnect()
+            Conn = nil
+        end
+        if LookConn then
+            LookConn:Disconnect()
+            LookConn = nil
+        end
+        if TouchEndConn then
+            TouchEndConn:Disconnect()
+            TouchEndConn = nil
+        end
         Camera.CameraType = Enum.CameraType.Custom
-        
+
         if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
             LocalPlayer.Character.HumanoidRootPart.Anchored = false
         end

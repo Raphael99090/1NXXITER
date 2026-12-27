@@ -4,7 +4,9 @@ local InterfaceMain = {}
 -- como um asset local, pra usar no topo da janela. Se o executor não
 -- suportar writefile/getcustomasset, cai pro ícone padrão da lib.
 local function GetCustomIconAsset()
-    if not (writefile and getcustomasset and isfile) then return nil end
+    if not (writefile and getcustomasset and isfile) then
+        return nil
+    end
     local ICON_URL = "https://raw.githubusercontent.com/Raphael99090/1NXXITER/main/Assets/1784776415112.png"
     local fileName = "1nxiter_icon.png"
     local ok, result = pcall(function()
@@ -24,7 +26,8 @@ function InterfaceMain:Load(Hub, Config, State)
         -- Uma instância antiga pode ser um ScreenGui e causar:
         -- "Window is not a valid member of ScreenGui WindUI".
         getgenv().WindUI = nil
-        local url = "https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua?cache=" .. tostring(os.clock())
+        local url = "https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua?cache="
+            .. tostring(os.clock())
         local lib = loadstring(game:HttpGet(url))()
         assert(type(lib) == "table" and type(lib.CreateWindow) == "function", "WindUI carregada sem CreateWindow")
         getgenv().WindUI = lib
@@ -37,7 +40,9 @@ function InterfaceMain:Load(Hub, Config, State)
 
     -- No mobile o botão de abrir fica embaixo da tela — sem isso as
     -- notificações ficariam empilhadas por cima dele.
-    pcall(function() WindUI:SetNotificationLower(true) end)
+    pcall(function()
+        WindUI:SetNotificationLower(true)
+    end)
 
     local customIcon = GetCustomIconAsset()
 
@@ -53,7 +58,9 @@ function InterfaceMain:Load(Hub, Config, State)
                 ["100"] = { Color = Color3.fromHex("#0B2438"), Transparency = 0.85 },
             }, { Rotation = 45 })
         end)
-        if ok then windowBackground = gradient end
+        if ok then
+            windowBackground = gradient
+        end
     end
 
     -- [2] CRIAÇÃO DA JANELA PRINCIPAL
@@ -84,25 +91,28 @@ function InterfaceMain:Load(Hub, Config, State)
         -- deixar a tela de key com a cara do hub em vez do formulário
         -- genérico padrão da lib — reaproveita o mesmo ícone customizado
         -- (customIcon) que já usamos no topo da janela.
-        KeySystem = Hub.KeyConfig and {
-            Note = "🐼 Ainda não tem key? Clica no link abaixo pra pegar a sua — travada automaticamente no seu HWID.",
-            URL = "https://ads.pandauth.com/getkey/" .. Hub.KeyConfig.ServiceId,
-            Thumbnail = {
-                Image = customIcon or "https://raw.githubusercontent.com/Raphael99090/1NXXITER/main/Assets/1784776415112.png",
-                Title = "1NXITER HUB",
-            },
-            API = {
-                {
-                    Title = "Panda Auth",
-                    Desc = "Validação server-side, key travada no seu HWID.",
-                    Icon = "shield-check",
-                    Type = "pandadevelopment",
-                    ServiceId = Hub.KeyConfig.ServiceId,
-                },
-            },
-            Key = Hub.KeyConfig.TestKey and { Hub.KeyConfig.TestKey } or nil,
-            SaveKey = true,
-        } or nil,
+        KeySystem = Hub.KeyConfig
+                and {
+                    Note = "🐼 Ainda não tem key? Clica no link abaixo pra pegar a sua — travada automaticamente no seu HWID.",
+                    URL = "https://ads.pandauth.com/getkey/" .. Hub.KeyConfig.ServiceId,
+                    Thumbnail = {
+                        Image = customIcon
+                            or "https://raw.githubusercontent.com/Raphael99090/1NXXITER/main/Assets/1784776415112.png",
+                        Title = "1NXITER HUB",
+                    },
+                    API = {
+                        {
+                            Title = "Panda Auth",
+                            Desc = "Validação server-side, key travada no seu HWID.",
+                            Icon = "shield-check",
+                            Type = "pandadevelopment",
+                            ServiceId = Hub.KeyConfig.ServiceId,
+                        },
+                    },
+                    Key = Hub.KeyConfig.TestKey and { Hub.KeyConfig.TestKey } or nil,
+                    SaveKey = true,
+                }
+            or nil,
 
         -- Gradiente escuro-pra-ciano sutil no fundo da janela (a mesma tela
         -- que mostra a key gate antes das abas aparecerem) — só estética,
@@ -115,21 +125,21 @@ function InterfaceMain:Load(Hub, Config, State)
             Enabled = true,
             Draggable = true,
             OnlyMobile = false,
-            Color = ColorSequence.new(
-                Color3.fromRGB(120, 60, 200),
-                Color3.fromRGB(60, 30, 110)
-            ),
+            Color = ColorSequence.new(Color3.fromRGB(120, 60, 200), Color3.fromRGB(60, 30, 110)),
         },
     }
 
-    local ok, Window = pcall(function() return WindUI:CreateWindow(windowConfig) end)
+    local ok, Window = pcall(function()
+        return WindUI:CreateWindow(windowConfig)
+    end)
     if not ok or not Window then
         -- Tenta uma única vez com uma biblioteca totalmente nova.
         -- Isso recupera de cache/estado corrompido sem duplicar a UI.
         warn("⚠️ [1NXITER]: WindUI falhou ao criar a janela; recarregando a biblioteca...")
         local reloadOk, freshWindUI = pcall(function()
             getgenv().WindUI = nil
-            local url = "https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua?retry=" .. tostring(os.clock())
+            local url = "https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua?retry="
+                .. tostring(os.clock())
             local lib = loadstring(game:HttpGet(url))()
             assert(type(lib) == "table" and type(lib.CreateWindow) == "function", "WindUI recarregada sem CreateWindow")
             getgenv().WindUI = lib
@@ -137,7 +147,9 @@ function InterfaceMain:Load(Hub, Config, State)
         end)
         if reloadOk and freshWindUI then
             WindUI = freshWindUI
-            ok, Window = pcall(function() return WindUI:CreateWindow(windowConfig) end)
+            ok, Window = pcall(function()
+                return WindUI:CreateWindow(windowConfig)
+            end)
         end
     end
     if not ok or not Window then
@@ -159,7 +171,9 @@ function InterfaceMain:Load(Hub, Config, State)
                 local PlayerModule = require(LocalPlayer.PlayerScripts:WaitForChild("PlayerModule"))
                 PlayerModule:GetControls():Enable()
             end)
-            pcall(function() UserInputService.ModalEnabled = false end)
+            pcall(function()
+                UserInputService.ModalEnabled = false
+            end)
         end
         getgenv().InxiterKeepTouchControls()
     end
@@ -179,7 +193,7 @@ function InterfaceMain:Load(Hub, Config, State)
         Grammar = Window:Tab({ Title = "Gramática", Icon = "spell-check" }),
         TAS = Window:Tab({ Title = "TAS", Icon = "film" }),
         Shortcuts = Window:Tab({ Title = "Atalhos", Icon = "keyboard" }),
-        System = Window:Tab({ Title = "Sistema", Icon = "settings" })
+        System = Window:Tab({ Title = "Sistema", Icon = "settings" }),
     }
 
     -- [4] INICIALIZAÇÃO DOS MÓDULOS DE ABA
@@ -189,7 +203,9 @@ function InterfaceMain:Load(Hub, Config, State)
             local ok, err = pcall(function()
                 tabModule:Render(tabObject, Hub, Config, State)
             end)
-            if not ok then warn("❌ [1NXITER]: Erro ao renderizar aba " .. tabName .. ": " .. tostring(err)) end
+            if not ok then
+                warn("❌ [1NXITER]: Erro ao renderizar aba " .. tabName .. ": " .. tostring(err))
+            end
         else
             warn("⚠️ [1NXITER]: Módulo de aba não encontrado: " .. tabName)
         end
@@ -219,7 +235,7 @@ function InterfaceMain:Load(Hub, Config, State)
         Title = "1NXITER HUB",
         Content = "Interface carregada com sucesso!",
         Icon = "solar:bell-bold",
-        Duration = 5
+        Duration = 5,
     })
 end
 

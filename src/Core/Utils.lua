@@ -1,4 +1,3 @@
-
 -- Anti-Lag reversível: guarda os valores originais de cada instância
 -- antes de mexer, pra dar pra restaurar depois — antes disso era uma
 -- alteração destrutiva sem volta na sessão inteira.
@@ -17,31 +16,57 @@ local Player = Players.LocalPlayer
 -- ======================================================
 -- NÚMEROS PARA TEXTO (PT-BR)
 -- ======================================================
-local UNIDADES = {"ZERO", "UM", "DOIS", "TRÊS", "QUATRO", "CINCO", "SEIS", "SETE", "OITO", "NOVE"}
-local ESPECIAIS = {"DEZ", "ONZE", "DOZE", "TREZE", "QUATORZE", "QUINZE", "DEZESSEIS", "DEZESSETE", "DEZOITO", "DEZENOVE"}
-local DEZENAS = {"", "", "VINTE", "TRINTA", "QUARENTA", "CINQUENTA", "SESSENTA", "SETENTA", "OITENTA", "NOVENTA"}
-local CENTENAS = {"", "CENTO", "DUZENTOS", "TREZENTOS", "QUATROCENTOS", "QUINHENTOS", "SEISCENTOS", "SETECENTOS", "OITOCENTOS", "NOVECENTOS"}
+local UNIDADES = { "ZERO", "UM", "DOIS", "TRÊS", "QUATRO", "CINCO", "SEIS", "SETE", "OITO", "NOVE" }
+local ESPECIAIS =
+    { "DEZ", "ONZE", "DOZE", "TREZE", "QUATORZE", "QUINZE", "DEZESSEIS", "DEZESSETE", "DEZOITO", "DEZENOVE" }
+local DEZENAS = { "", "", "VINTE", "TRINTA", "QUARENTA", "CINQUENTA", "SESSENTA", "SETENTA", "OITENTA", "NOVENTA" }
+local CENTENAS = {
+    "",
+    "CENTO",
+    "DUZENTOS",
+    "TREZENTOS",
+    "QUATROCENTOS",
+    "QUINHENTOS",
+    "SEISCENTOS",
+    "SETECENTOS",
+    "OITOCENTOS",
+    "NOVECENTOS",
+}
 
 function Utils:NumberToText(n)
     n = math.floor(tonumber(n) or 0)
-    if n == 0 then return UNIDADES[1] end
-    if n > 9999 then return tostring(n) end
+    if n == 0 then
+        return UNIDADES[1]
+    end
+    if n > 9999 then
+        return tostring(n)
+    end
 
     local function parse(num)
-        if num == 0 then return "" end
-        if num == 100 then return "CEM" end
+        if num == 0 then
+            return ""
+        end
+        if num == 100 then
+            return "CEM"
+        end
         local partes = {}
         local c = math.floor(num / 100)
         local resto = num % 100
-        if c > 0 then table.insert(partes, CENTENAS[c + 1]) end
+        if c > 0 then
+            table.insert(partes, CENTENAS[c + 1])
+        end
         if resto > 0 then
             if resto >= 10 and resto <= 19 then
                 table.insert(partes, ESPECIAIS[resto - 9])
             else
                 local d = math.floor(resto / 10)
                 local u = resto % 10
-                if d >= 2 then table.insert(partes, DEZENAS[d + 1]) end
-                if u > 0 then table.insert(partes, UNIDADES[u + 1]) end
+                if d >= 2 then
+                    table.insert(partes, DEZENAS[d + 1])
+                end
+                if u > 0 then
+                    table.insert(partes, UNIDADES[u + 1])
+                end
             end
         end
         return table.concat(partes, " E ")
@@ -66,7 +91,9 @@ end
 
 function Utils:ToggleAntiAFK(state)
     if state then
-        if self._connections["AntiAFK"] then return end
+        if self._connections["AntiAFK"] then
+            return
+        end
         self._connections["AntiAFK"] = Player.Idled:Connect(function()
             VirtualUser:CaptureController()
             VirtualUser:ClickButton2(Vector2.new())
@@ -80,7 +107,9 @@ function Utils:ToggleAntiAFK(state)
 end
 
 function Utils:AutoRejoin(Config)
-    if self._connections["AutoRejoin"] then self._connections["AutoRejoin"]:Disconnect() end
+    if self._connections["AutoRejoin"] then
+        self._connections["AutoRejoin"]:Disconnect()
+    end
     self._connections["AutoRejoin"] = GuiService.ErrorMessageChanged:Connect(function()
         if Config.AutoRejoin then
             task.wait(5)
@@ -109,12 +138,16 @@ function Utils:ServerHop()
             end
         end
     end)
-    if not success then TeleportService:Teleport(game.PlaceId, Player) end
+    if not success then
+        TeleportService:Teleport(game.PlaceId, Player)
+    end
 end
 
 function Utils:ToggleAntiLag(state)
     if state then
-        if self._antiLagBackup then return end -- já ativo, não sobrescreve o backup
+        if self._antiLagBackup then
+            return
+        end -- já ativo, não sobrescreve o backup
 
         local backup = { parts = {}, decals = {}, particles = {}, effects = {}, lighting = {} }
 
@@ -130,7 +163,9 @@ function Utils:ToggleAntiLag(state)
             Terrain.WaterWaveSpeed = 0
             Terrain.WaterReflectance = 0
             Terrain.WaterTransparency = 0
-            pcall(function() sethiddenproperty(Terrain, "Decoration", false) end)
+            pcall(function()
+                sethiddenproperty(Terrain, "Decoration", false)
+            end)
         end
 
         backup.lighting = {
@@ -143,7 +178,14 @@ function Utils:ToggleAntiLag(state)
         Lighting.Brightness = 2
 
         for _, v in pairs(Lighting:GetDescendants()) do
-            if v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("BloomEffect") or v:IsA("DepthOfFieldEffect") or v:IsA("Atmosphere") then
+            if
+                v:IsA("BlurEffect")
+                or v:IsA("SunRaysEffect")
+                or v:IsA("ColorCorrectionEffect")
+                or v:IsA("BloomEffect")
+                or v:IsA("DepthOfFieldEffect")
+                or v:IsA("Atmosphere")
+            then
                 backup.effects[v] = v.Enabled
                 v.Enabled = false
             end
@@ -161,7 +203,13 @@ function Utils:ToggleAntiLag(state)
             elseif v:IsA("Decal") or v:IsA("Texture") then
                 backup.decals[v] = v.Transparency
                 v.Transparency = 1
-            elseif v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") then
+            elseif
+                v:IsA("ParticleEmitter")
+                or v:IsA("Trail")
+                or v:IsA("Smoke")
+                or v:IsA("Fire")
+                or v:IsA("Sparkles")
+            then
                 backup.particles[v] = v.Enabled
                 v.Enabled = false
             end
@@ -170,18 +218,36 @@ function Utils:ToggleAntiLag(state)
         self._antiLagBackup = backup
     else
         local backup = self._antiLagBackup
-        if not backup then return end
+        if not backup then
+            return
+        end
 
         local Terrain = workspace:FindFirstChildOfClass("Terrain")
         if Terrain and backup.terrain then
-            for prop, val in pairs(backup.terrain) do pcall(function() Terrain[prop] = val end) end
+            for prop, val in pairs(backup.terrain) do
+                pcall(function()
+                    Terrain[prop] = val
+                end)
+            end
         end
 
-        for prop, val in pairs(backup.lighting) do pcall(function() Lighting[prop] = val end) end
-        if backup.qualityLevel then pcall(function() settings().Rendering.QualityLevel = backup.qualityLevel end) end
+        for prop, val in pairs(backup.lighting) do
+            pcall(function()
+                Lighting[prop] = val
+            end)
+        end
+        if backup.qualityLevel then
+            pcall(function()
+                settings().Rendering.QualityLevel = backup.qualityLevel
+            end)
+        end
 
         for inst, wasEnabled in pairs(backup.effects) do
-            if inst and inst.Parent then pcall(function() inst.Enabled = wasEnabled end) end
+            if inst and inst.Parent then
+                pcall(function()
+                    inst.Enabled = wasEnabled
+                end)
+            end
         end
         for inst, props in pairs(backup.parts) do
             if inst and inst.Parent then
@@ -193,10 +259,18 @@ function Utils:ToggleAntiLag(state)
             end
         end
         for inst, transp in pairs(backup.decals) do
-            if inst and inst.Parent then pcall(function() inst.Transparency = transp end) end
+            if inst and inst.Parent then
+                pcall(function()
+                    inst.Transparency = transp
+                end)
+            end
         end
         for inst, wasEnabled in pairs(backup.particles) do
-            if inst and inst.Parent then pcall(function() inst.Enabled = wasEnabled end) end
+            if inst and inst.Parent then
+                pcall(function()
+                    inst.Enabled = wasEnabled
+                end)
+            end
         end
 
         self._antiLagBackup = nil
@@ -208,9 +282,13 @@ function Utils:IsAntiLagActive()
 end
 
 function Utils:StopAll()
-    for _, c in pairs(self._connections) do c:Disconnect() end
+    for _, c in pairs(self._connections) do
+        c:Disconnect()
+    end
     self._connections = {}
-    if self._antiLagBackup then self:ToggleAntiLag(false) end -- devolve o visual original ao fechar o hub
+    if self._antiLagBackup then
+        self:ToggleAntiLag(false)
+    end -- devolve o visual original ao fechar o hub
 end
 
 return Utils

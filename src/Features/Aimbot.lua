@@ -37,7 +37,7 @@ Aimbot.Settings = {
     AimKeyOnly = false, -- só mira enquanto segura AimKey, em vez de sempre que tiver alvo
     AimKey = Enum.KeyCode.E,
     IgnoredTeams = {}, -- Tabela de times ignorados (Multi-Dropdown)
-    TargetPlayers = {} -- Tabela de players focados (Multi-Dropdown)
+    TargetPlayers = {}, -- Tabela de players focados (Multi-Dropdown)
 }
 
 -- Marcador do alvo travado, só aparece no modo Silent Aim (pra ainda dar
@@ -54,7 +54,9 @@ do
         c.Visible = false
         return c
     end)
-    if ok then LockMarker = circle end
+    if ok then
+        LockMarker = circle
+    end
 end
 
 local FOVCircle = nil
@@ -66,12 +68,14 @@ do
         c.Filled = false
         return c
     end)
-    if ok then FOVCircle = circle end
+    if ok then
+        FOVCircle = circle
+    end
 end
 
 local function IsVisible(part, camera, targetCharacter)
     local params = RaycastParams.new()
-    params.FilterDescendantsInstances = {LocalPlayer.Character, camera}
+    params.FilterDescendantsInstances = { LocalPlayer.Character, camera }
     params.FilterType = Enum.RaycastFilterType.Exclude
     local result = Workspace:Raycast(camera.CFrame.Position, part.Position - camera.CFrame.Position, params)
     return result == nil or (result.Instance and result.Instance:IsDescendantOf(targetCharacter))
@@ -80,21 +84,29 @@ end
 local function GetTarget(camera)
     local target = nil
     local bestScore = nil
-    local center = Vector2.new(camera.ViewportSize.X/2, camera.ViewportSize.Y/2)
+    local center = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
 
     for _, p in pairs(Players:GetPlayers()) do
         if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild(Aimbot.Settings.TargetPart) then
-            if Aimbot.Settings.TeamCheck and p.Team == LocalPlayer.Team then continue end
+            if Aimbot.Settings.TeamCheck and p.Team == LocalPlayer.Team then
+                continue
+            end
             local isIgnored = false
             if p.Team then
                 for k, v in pairs(Aimbot.Settings.IgnoredTeams) do
-                    if (type(k) == "number" and v == p.Team.Name) or (type(k) == "string" and k == p.Team.Name and v == true) then
-                        isIgnored = true break
+                    if
+                        (type(k) == "number" and v == p.Team.Name)
+                        or (type(k) == "string" and k == p.Team.Name and v == true)
+                    then
+                        isIgnored = true
+                        break
                     end
                 end
             end
-            if isIgnored then continue end
-            
+            if isIgnored then
+                continue
+            end
+
             local hasTargets = false
             local isTarget = false
             for k, v in pairs(Aimbot.Settings.TargetPlayers) do
@@ -103,15 +115,19 @@ local function GetTarget(camera)
                     isTarget = true
                 end
             end
-            if hasTargets and not isTarget then continue end
-            
+            if hasTargets and not isTarget then
+                continue
+            end
+
             local part = p.Character[Aimbot.Settings.TargetPart]
             local pos, onScreen = camera:WorldToViewportPoint(part.Position)
-            
+
             if onScreen then
                 local dist = (Vector2.new(pos.X, pos.Y) - center).Magnitude
                 if dist < Aimbot.Settings.FOVRadius then
-                    if Aimbot.Settings.WallCheck and not IsVisible(part, camera, p.Character) then continue end
+                    if Aimbot.Settings.WallCheck and not IsVisible(part, camera, p.Character) then
+                        continue
+                    end
 
                     -- "Closest" pontua por distância até a mira (menor = melhor,
                     -- igual sempre foi). "LowHealth" pontua pela vida atual —
@@ -138,28 +154,43 @@ Aimbot.IsAiming = false -- exposto pra UI poder mostrar status ao vivo (CombatTa
 Aimbot.LockedTarget = nil -- exposto pra UI/outras features saberem quem tá marcado
 
 Aimbot._conn = RunService.RenderStepped:Connect(function(dt)
-    if not Aimbot.Settings.Enabled and not Aimbot.Settings.ShowFOV and not Aimbot.Settings.HitboxExpander and not next(originalHitboxes) then
-        if FOVCircle then FOVCircle.Visible = false end
-        if LockMarker then LockMarker.Visible = false end
+    if
+        not Aimbot.Settings.Enabled
+        and not Aimbot.Settings.ShowFOV
+        and not Aimbot.Settings.HitboxExpander
+        and not next(originalHitboxes)
+    then
+        if FOVCircle then
+            FOVCircle.Visible = false
+        end
+        if LockMarker then
+            LockMarker.Visible = false
+        end
         if wasAiming then
             local Camera = Workspace.CurrentCamera
-            if Camera then Camera.CameraType = Enum.CameraType.Custom end
+            if Camera then
+                Camera.CameraType = Enum.CameraType.Custom
+            end
             wasAiming = false
             Aimbot.IsAiming = false
             Aimbot.LockedTarget = nil
-            if getgenv().InxiterKeepTouchControls then getgenv().InxiterKeepTouchControls() end
+            if getgenv().InxiterKeepTouchControls then
+                getgenv().InxiterKeepTouchControls()
+            end
         end
         return
     end
 
     local Camera = Workspace.CurrentCamera
-    if not Camera then return end
+    if not Camera then
+        return
+    end
 
     -- FOV Visual
     if FOVCircle then
         FOVCircle.Visible = Aimbot.Settings.ShowFOV
         FOVCircle.Radius = Aimbot.Settings.FOVRadius
-        FOVCircle.Position = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
+        FOVCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
     end
 
     -- Hitbox Expander Logic (com salvamento/restauração de tamanho original)
@@ -170,7 +201,8 @@ Aimbot._conn = RunService.RenderStepped:Connect(function(dt)
                 if not originalHitboxes[p] then
                     originalHitboxes[p] = root.Size
                 end
-                root.Size = Vector3.new(Aimbot.Settings.HitboxSize, Aimbot.Settings.HitboxSize, Aimbot.Settings.HitboxSize)
+                root.Size =
+                    Vector3.new(Aimbot.Settings.HitboxSize, Aimbot.Settings.HitboxSize, Aimbot.Settings.HitboxSize)
                 root.Transparency = 0.7
                 root.CanCollide = false
             end
@@ -206,28 +238,34 @@ Aimbot._conn = RunService.RenderStepped:Connect(function(dt)
             if not Aimbot.MobileUI then
                 Aimbot.MobileUI = Instance.new("ScreenGui", game:GetService("CoreGui"))
                 Aimbot.MobileUI.Name = "InxiterAimButton"
-                
+
                 local btn = Instance.new("TextButton", Aimbot.MobileUI)
                 btn.Size = UDim2.new(0, 80, 0, 80)
                 btn.Position = UDim2.new(1, -120, 0.5, 0)
                 btn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
                 btn.BackgroundTransparency = 0.5
                 btn.Text = "AIM"
-                btn.TextColor3 = Color3.new(1,1,1)
+                btn.TextColor3 = Color3.new(1, 1, 1)
                 btn.Font = Enum.Font.GothamBold
                 btn.TextSize = 20
-                
+
                 local corner = Instance.new("UICorner", btn)
                 corner.CornerRadius = UDim.new(1, 0)
-                
+
                 btn.InputBegan:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    if
+                        input.UserInputType == Enum.UserInputType.Touch
+                        or input.UserInputType == Enum.UserInputType.MouseButton1
+                    then
                         Aimbot.MobileAimButtonDown = true
                         btn.BackgroundColor3 = Color3.fromRGB(60, 255, 60)
                     end
                 end)
                 btn.InputEnded:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    if
+                        input.UserInputType == Enum.UserInputType.Touch
+                        or input.UserInputType == Enum.UserInputType.MouseButton1
+                    then
                         Aimbot.MobileAimButtonDown = false
                         btn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
                     end
@@ -249,7 +287,7 @@ Aimbot._conn = RunService.RenderStepped:Connect(function(dt)
                 keyOk = true
             end
         end
-        
+
         local target = keyOk and GetTarget(Camera) or nil
         Aimbot.LockedTarget = target
 
@@ -266,7 +304,9 @@ Aimbot._conn = RunService.RenderStepped:Connect(function(dt)
                 LockMarker.Position = Vector2.new(pos.X, pos.Y)
             end
         elseif target then
-            if LockMarker then LockMarker.Visible = false end
+            if LockMarker then
+                LockMarker.Visible = false
+            end
             if Camera.CameraType ~= Enum.CameraType.Scriptable then
                 Camera.CameraType = Enum.CameraType.Scriptable
                 KeepTouchControlsEnabled()
@@ -277,7 +317,9 @@ Aimbot._conn = RunService.RenderStepped:Connect(function(dt)
             local targetPos = CFrame.new(Camera.CFrame.Position, target.Position)
             Camera.CFrame = Camera.CFrame:Lerp(targetPos, Aimbot.Settings.Smoothness * (dt * 60))
         else
-            if LockMarker then LockMarker.Visible = false end
+            if LockMarker then
+                LockMarker.Visible = false
+            end
             if wasAiming then
                 Camera.CameraType = Enum.CameraType.Custom
                 wasAiming = false
@@ -290,7 +332,9 @@ Aimbot._conn = RunService.RenderStepped:Connect(function(dt)
             Aimbot.MobileUI = nil
             Aimbot.MobileAimButtonDown = false
         end
-        if LockMarker then LockMarker.Visible = false end
+        if LockMarker then
+            LockMarker.Visible = false
+        end
         Aimbot.LockedTarget = nil
         if wasAiming then
             Camera.CameraType = Enum.CameraType.Custom
@@ -319,11 +363,20 @@ function Aimbot:Unload()
     end
     originalHitboxes = {}
 
-    if self._conn then self._conn:Disconnect() self._conn = nil end
+    if self._conn then
+        self._conn:Disconnect()
+        self._conn = nil
+    end
     local Camera = Workspace.CurrentCamera
-    if Camera then Camera.CameraType = Enum.CameraType.Custom end
-    if FOVCircle then FOVCircle:Remove() end
-    if LockMarker then LockMarker:Remove() end
+    if Camera then
+        Camera.CameraType = Enum.CameraType.Custom
+    end
+    if FOVCircle then
+        FOVCircle:Remove()
+    end
+    if LockMarker then
+        LockMarker:Remove()
+    end
     if Aimbot.MobileUI then
         Aimbot.MobileUI:Destroy()
         Aimbot.MobileUI = nil

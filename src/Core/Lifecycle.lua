@@ -14,16 +14,16 @@ local Lifecycle = {}
 
 Lifecycle.State = {
     DISCOVERED = "DISCOVERED",
-    LOADED     = "LOADED",
-    VALIDATED  = "VALIDATED",
-    RUNNING    = "RUNNING",
-    DISABLED   = "DISABLED",
-    FAILED     = "FAILED",
-    UNLOADED   = "UNLOADED",
+    LOADED = "LOADED",
+    VALIDATED = "VALIDATED",
+    RUNNING = "RUNNING",
+    DISABLED = "DISABLED",
+    FAILED = "FAILED",
+    UNLOADED = "UNLOADED",
 }
 
 Lifecycle._modules = {} -- [name] = { Category, State, Stage, Error, CleanupOk, ActiveGetter }
-Lifecycle._order = {}   -- preserva a ordem de descoberta pro relatório/print
+Lifecycle._order = {} -- preserva a ordem de descoberta pro relatório/print
 
 local function ensure(self, name)
     if not self._modules[name] then
@@ -86,7 +86,9 @@ end
 -- (PlayerMods tem 6 toggles independentes, por exemplo).
 function Lifecycle:SetActiveGetter(name, getterFn)
     local entry = self._modules[name]
-    if entry then entry.ActiveGetter = getterFn end
+    if entry then
+        entry.ActiveGetter = getterFn
+    end
 end
 
 -- Chamado pelo Hub:Unload() depois do pcall(feature.Unload). ok=false
@@ -94,7 +96,9 @@ end
 -- fingir que descarregou limpo.
 function Lifecycle:MarkUnloaded(name, ok, err)
     local entry = self._modules[name]
-    if not entry then return end
+    if not entry then
+        return
+    end
     if ok then
         entry.CleanupOk = true
         entry.State = self.State.UNLOADED
@@ -110,7 +114,9 @@ end
 -- guarda — assim não existe estado desatualizado. Um erro dentro do
 -- getter nunca derruba o relatório inteiro (pcall).
 local function LiveState(entry)
-    if entry.State ~= Lifecycle.State.RUNNING then return entry.State end
+    if entry.State ~= Lifecycle.State.RUNNING then
+        return entry.State
+    end
     if entry.ActiveGetter then
         local ok, active = pcall(entry.ActiveGetter)
         if ok then
@@ -138,8 +144,13 @@ function Lifecycle:Report()
 end
 
 local ICONS = {
-    RUNNING = "✓", DISABLED = "•", FAILED = "✗",
-    UNLOADED = "–", LOADED = "…", VALIDATED = "…", DISCOVERED = "…",
+    RUNNING = "✓",
+    DISABLED = "•",
+    FAILED = "✗",
+    UNLOADED = "–",
+    LOADED = "…",
+    VALIDATED = "…",
+    DISCOVERED = "…",
 }
 
 -- [ HUB DOCTOR ] Caixa de diagnóstico no console (F9).
@@ -156,7 +167,9 @@ function Lifecycle:Print()
     local function line(text)
         text = " " .. text
         local pad = width - #text
-        if pad < 0 then pad = 0 end
+        if pad < 0 then
+            pad = 0
+        end
         return "║" .. text .. string.rep(" ", pad) .. "║"
     end
 

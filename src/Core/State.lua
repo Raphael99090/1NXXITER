@@ -7,25 +7,25 @@ local FILE_NAME = FOLDER_NAME .. "/Config_v3.json"
 
 -- [ FONTE DA VERDADE ]: Valores padrões do Hub
 local DefaultConfig = {
-    
+
     -- Atalhos
     AimKey = "E",
     UIToggleKey = "LeftControl",
-    
+
     -- Sistema
     AutoRejoin = false,
     AntiAFK = true,
     UITheme = "Dark",
     DiscordLink = "https://discord.gg/CGRZRDJqN",
-    AutoSave = true
+    AutoSave = true,
 }
 
 -- Estado em tempo de execução (não é salvo no disco)
-local RuntimeState = { 
-    IsRunning = false, 
+local RuntimeState = {
+    IsRunning = false,
     IsActive = true,
     LoadedAt = os.date("%X"),
-    LoadedAtTick = os.clock()
+    LoadedAtTick = os.clock(),
 }
 
 -- Helper: Verifica suporte do executor
@@ -65,7 +65,9 @@ function StateManager:LoadConfig()
     -- próprio DefaultConfig do módulo — corrompendo silenciosamente os
     -- "padrões de fábrica" pro resto da sessão (inclusive pro botão
     -- "Restaurar Padrões", que ia restaurar pros padrões já corrompidos).
-    if not HasFileSystem() then return self:GetDefaults() end
+    if not HasFileSystem() then
+        return self:GetDefaults()
+    end
 
     if isfile(FILE_NAME) then
         local ok, content = pcall(readfile, FILE_NAME)
@@ -82,14 +84,18 @@ function StateManager:LoadConfig()
 end
 
 function StateManager:SaveConfig(currentConfig)
-    if not HasFileSystem() then return false end
+    if not HasFileSystem() then
+        return false
+    end
 
     local ok, err = pcall(function()
-        if not isfolder(FOLDER_NAME) then makefolder(FOLDER_NAME) end
+        if not isfolder(FOLDER_NAME) then
+            makefolder(FOLDER_NAME)
+        end
         local data = HttpService:JSONEncode(currentConfig)
         writefile(FILE_NAME, data)
     end)
-    
+
     return ok
 end
 
@@ -119,14 +125,18 @@ end
 -- manual. Isso roda em segundo plano e salva sozinho quando algo muda,
 -- só enquanto o hub estiver de fato carregado (getgenv().InxiterHubLoaded).
 function StateManager:StartAutoSave(config, intervalSeconds)
-    if not HasFileSystem() then return end
+    if not HasFileSystem() then
+        return
+    end
     intervalSeconds = intervalSeconds or 8
 
     task.spawn(function()
         local lastSnapshot = nil
         while getgenv().InxiterHubLoaded do
             task.wait(intervalSeconds)
-            if not getgenv().InxiterHubLoaded then break end
+            if not getgenv().InxiterHubLoaded then
+                break
+            end
             if config.AutoSave then
                 local encodeOk, snapshot = pcall(HttpService.JSONEncode, HttpService, config)
                 if encodeOk and snapshot ~= lastSnapshot then

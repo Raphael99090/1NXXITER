@@ -23,13 +23,13 @@ local function SendChat(message)
                 sent = true
             end
         end)
-        if sent then return true end
+        if sent then
+            return true
+        end
     end
 
     local ok = pcall(function()
-        game:GetService("ReplicatedStorage")
-            .DefaultChatSystemChatEvents
-            .SayMessageRequest:FireServer(message, "All")
+        game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(message, "All")
     end)
     return ok
 end
@@ -59,7 +59,9 @@ local function ComputeDelay(Config, totalSteps)
     elseif mode == "Dinamico" then
         local minV = tonumber(Config.IntervaloDinamicoMin) or 1
         local maxV = tonumber(Config.IntervaloDinamicoMax) or 3
-        if maxV < minV then minV, maxV = maxV, minV end
+        if maxV < minV then
+            minV, maxV = maxV, minV
+        end
         return minV + math.random() * (maxV - minV)
     else -- "Fixo" ou nada escolhido ainda -- cai pro fixo
         return tonumber(Config.IntervaloFixoValor) or 1.4
@@ -74,7 +76,9 @@ function AutoJJs:Toggle(Config, State, Hub, updateUI)
     if State.IsRunning then
         State.IsRunning = false
         self._currentRunId = nil
-        if updateUI then updateUI("STATUS: PAUSADO") end
+        if updateUI then
+            updateUI("STATUS: PAUSADO")
+        end
         return
     end
 
@@ -93,9 +97,13 @@ function AutoJJs:Toggle(Config, State, Hub, updateUI)
             local totalSteps = math.floor(math.abs(to - from)) + 1
 
             for i = from, to, step do
-                if not State.IsRunning or not State.IsActive or self._currentRunId ~= runId then break end
+                if not State.IsRunning or not State.IsActive or self._currentRunId ~= runId then
+                    break
+                end
 
-                if updateUI then updateUI("Auto JJ's — Contagem: " .. tostring(i)) end
+                if updateUI then
+                    updateUI("Auto JJ's — Contagem: " .. tostring(i))
+                end
 
                 -- Converte número pra texto PT-BR (Utils) quando disponível
                 local numberText = (Hub.Core.Utils and Hub.Core.Utils:NumberToText(i)) or tostring(i)
@@ -103,12 +111,16 @@ function AutoJJs:Toggle(Config, State, Hub, updateUI)
 
                 local sent = SendChat(msg)
                 if not sent then
-                    warn("⚠️ [1NXITER] Auto JJ's: falha ao enviar no chat — verifique se o chat está disponível")
+                    warn(
+                        "⚠️ [1NXITER] Auto JJ's: falha ao enviar no chat — verifique se o chat está disponível"
+                    )
                 end
 
                 if Config.Pular and Player.Character then
                     local hum = Player.Character:FindFirstChildOfClass("Humanoid")
-                    if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+                    if hum then
+                        hum:ChangeState(Enum.HumanoidStateType.Jumping)
+                    end
                 end
 
                 task.wait(ComputeDelay(Config, totalSteps))
@@ -117,9 +129,13 @@ function AutoJJs:Toggle(Config, State, Hub, updateUI)
 
         if not ok then
             warn("❌ [1NXITER] Auto JJ's: erro na rotina -> " .. tostring(err))
-            if updateUI then updateUI("STATUS: ERRO (veja o console F9)") end
+            if updateUI then
+                updateUI("STATUS: ERRO (veja o console F9)")
+            end
         else
-            if updateUI then updateUI("STATUS: CONCLUÍDO ✅") end
+            if updateUI then
+                updateUI("STATUS: CONCLUÍDO ✅")
+            end
         end
 
         State.IsRunning = false

@@ -62,7 +62,9 @@ local function HasFileSystem()
     return isfile and readfile and writefile and makefolder and isfolder and listfiles
 end
 
-local function GetCharacter() return LocalPlayer.Character end
+local function GetCharacter()
+    return LocalPlayer.Character
+end
 local function GetHumanoid()
     local char = GetCharacter()
     return char and char:FindFirstChildOfClass("Humanoid")
@@ -86,7 +88,9 @@ end
 -- pior: podem sequestrar a câmera de volta bem depois do TAS já ter
 -- devolvido o controle). Guarda o estado anterior pra restaurar depois.
 local function SuspendCompetingCamera()
-    if not HubRef or not HubRef.Features then return end
+    if not HubRef or not HubRef.Features then
+        return
+    end
 
     local aim = HubRef.Features.Aimbot
     if aim and aim.Settings and aim.Settings.Enabled then
@@ -97,7 +101,9 @@ local function SuspendCompetingCamera()
     local freecam = HubRef.Features.FreeCam
     if freecam and freecam.Settings and freecam.Settings.Enabled and freecam.Toggle then
         SuspendedFreeCam = true
-        pcall(function() freecam:Toggle(false) end)
+        pcall(function()
+            freecam:Toggle(false)
+        end)
     end
 end
 
@@ -109,13 +115,19 @@ local function RestoreCompetingCamera()
 
     if SuspendedAimbot then
         local aim = HubRef.Features.Aimbot
-        if aim and aim.Settings then aim.Settings.Enabled = true end
+        if aim and aim.Settings then
+            aim.Settings.Enabled = true
+        end
         SuspendedAimbot = nil
     end
 
     if SuspendedFreeCam then
         local freecam = HubRef.Features.FreeCam
-        if freecam and freecam.Toggle then pcall(function() freecam:Toggle(true) end) end
+        if freecam and freecam.Toggle then
+            pcall(function()
+                freecam:Toggle(true)
+            end)
+        end
         SuspendedFreeCam = nil
     end
 end
@@ -139,10 +151,16 @@ end)
 -- GRAVAÇÃO
 -- ======================================================
 function TASRecorder:StartRecording()
-    if Recording then return false, "Já tem uma gravação em andamento." end
-    if Playing then return false, "Termina ou para a reprodução atual antes de gravar de novo." end
+    if Recording then
+        return false, "Já tem uma gravação em andamento."
+    end
+    if Playing then
+        return false, "Termina ou para a reprodução atual antes de gravar de novo."
+    end
     local root = GetRoot()
-    if not root then return false, "Seu personagem não existe ainda." end
+    if not root then
+        return false, "Seu personagem não existe ainda."
+    end
 
     -- Pose exata (R6: Head/Torso/braços/pernas) no exato instante que a
     -- gravação começa — só isso, uma vez, não every frame. Usada depois
@@ -165,23 +183,31 @@ function TASRecorder:StartRecording()
     RecordConn = RunService.Heartbeat:Connect(function()
         local r = GetRoot()
         local cam = GetCamera()
-        if not r or not cam then return end
+        if not r or not cam then
+            return
+        end
         local elapsed = os.clock() - startTick
-        if elapsed - lastSample < RECORD_INTERVAL then return end
+        if elapsed - lastSample < RECORD_INTERVAL then
+            return
+        end
         lastSample = elapsed
 
         local hum = GetHumanoid()
         local stateName = "Running"
         if hum then
-            local ok, state = pcall(function() return hum:GetState() end)
-            if ok and state then stateName = state.Name end
+            local ok, state = pcall(function()
+                return hum:GetState()
+            end)
+            if ok and state then
+                stateName = state.Name
+            end
         end
 
         table.insert(RecordBuffer, {
             t = elapsed,
-            cf = { r.CFrame:GetComponents() },  -- CFrame do personagem (posição + rotação)
+            cf = { r.CFrame:GetComponents() }, -- CFrame do personagem (posição + rotação)
             cc = { cam.CFrame:GetComponents() }, -- CFrame da câmera (obrigatório, sempre gravado)
-            st = stateName,                      -- estado do Humanoid (anda/pula/cai)
+            st = stateName, -- estado do Humanoid (anda/pula/cai)
         })
     end)
 
@@ -191,7 +217,10 @@ end
 
 -- Para a gravação sem salvar (descarta o buffer).
 function TASRecorder:StopRecording()
-    if RecordConn then RecordConn:Disconnect(); RecordConn = nil end
+    if RecordConn then
+        RecordConn:Disconnect()
+        RecordConn = nil
+    end
     Recording = false
     RecordBuffer = nil
     RecordStartPose = nil
@@ -202,19 +231,25 @@ function TASRecorder:IsRecording()
 end
 
 function TASRecorder:GetRecordingInfo()
-    if not Recording or not RecordBuffer then return nil end
+    if not Recording or not RecordBuffer then
+        return nil
+    end
     local lastPoint = RecordBuffer[#RecordBuffer]
     return { points = #RecordBuffer, seconds = lastPoint and lastPoint.t or 0 }
 end
 
 local function SanitizeName(name)
     name = tostring(name or ""):gsub("[^%w%-_ ]", ""):gsub("^%s+", ""):gsub("%s+$", "")
-    if name == "" then name = "trajeto_" .. os.date("%H%M%S") end
+    if name == "" then
+        name = "trajeto_" .. os.date("%H%M%S")
+    end
     return name
 end
 
 function TASRecorder:SaveRecording(name)
-    if not Recording or not RecordBuffer then return false, "Nenhuma gravação em andamento." end
+    if not Recording or not RecordBuffer then
+        return false, "Nenhuma gravação em andamento."
+    end
     if #RecordBuffer < 2 then
         self:StopRecording()
         return false, "Gravação curta demais (anda um pouco antes de parar)."
@@ -238,11 +273,15 @@ function TASRecorder:SaveRecording(name)
 
     local fileName = SanitizeName(name)
     local ok, err = pcall(function()
-        if not isfolder(FOLDER) then makefolder(FOLDER) end
+        if not isfolder(FOLDER) then
+            makefolder(FOLDER)
+        end
         writefile(FOLDER .. "/" .. fileName .. ".tas", HttpService:JSONEncode(data))
     end)
 
-    if not ok then return false, "Erro ao salvar: " .. tostring(err) end
+    if not ok then
+        return false, "Erro ao salvar: " .. tostring(err)
+    end
     return true, fileName
 end
 
@@ -250,10 +289,14 @@ end
 -- LISTAGEM / EXCLUSÃO
 -- ======================================================
 function TASRecorder:ListRecordings()
-    if not HasFileSystem() or not isfolder(FOLDER) then return {} end
+    if not HasFileSystem() or not isfolder(FOLDER) then
+        return {}
+    end
 
     local ok, files = pcall(listfiles, FOLDER)
-    if not ok or type(files) ~= "table" then return {} end
+    if not ok or type(files) ~= "table" then
+        return {}
+    end
 
     local names = {}
     for _, path in ipairs(files) do
@@ -267,12 +310,18 @@ function TASRecorder:ListRecordings()
 end
 
 function TASRecorder:DeleteRecording(name)
-    if not HasFileSystem() then return false end
+    if not HasFileSystem() then
+        return false
+    end
     local path = FOLDER .. "/" .. SanitizeName(name) .. ".tas"
     local ok = pcall(function()
-        if isfile(path) and delfile then delfile(path) end
+        if isfile(path) and delfile then
+            delfile(path)
+        end
     end)
-    if GhostFilename == name then self:RemoveGhost() end
+    if GhostFilename == name then
+        self:RemoveGhost()
+    end
     return ok
 end
 
@@ -365,24 +414,41 @@ end
 function TASRecorder:RemoveGhost()
     self:StopPlayback() -- nunca deixa conexão/câmera/controle presos num fantasma que tá sumindo
 
-    if GhostProximityConn then GhostProximityConn:Disconnect(); GhostProximityConn = nil end
+    if GhostProximityConn then
+        GhostProximityConn:Disconnect()
+        GhostProximityConn = nil
+    end
     GhostLabel = nil
 
-    if RouteFolder then RouteFolder:Destroy(); RouteFolder = nil end
-    if GhostModel then GhostModel:Destroy(); GhostModel = nil end
+    if RouteFolder then
+        RouteFolder:Destroy()
+        RouteFolder = nil
+    end
+    if GhostModel then
+        GhostModel:Destroy()
+        GhostModel = nil
+    end
     GhostData = nil
     GhostFilename = nil
 end
 
 function TASRecorder:PrepareGhost(name)
-    if not HasFileSystem() then return false, "Seu executor não suporta arquivos." end
+    if not HasFileSystem() then
+        return false, "Seu executor não suporta arquivos."
+    end
     local path = FOLDER .. "/" .. SanitizeName(name) .. ".tas"
-    if not isfile(path) then return false, "Gravação não encontrada." end
+    if not isfile(path) then
+        return false, "Gravação não encontrada."
+    end
 
     local readOk, content = pcall(readfile, path)
-    if not readOk then return false, "Erro ao ler o arquivo." end
+    if not readOk then
+        return false, "Erro ao ler o arquivo."
+    end
 
-    local decOk, data = pcall(function() return HttpService:JSONDecode(content) end)
+    local decOk, data = pcall(function()
+        return HttpService:JSONDecode(content)
+    end)
     if not decOk or type(data) ~= "table" or type(data.waypoints) ~= "table" or #data.waypoints < 2 then
         return false, "Arquivo corrompido ou vazio."
     end
@@ -393,7 +459,9 @@ function TASRecorder:PrepareGhost(name)
     local startCFrame = ComponentsToCFrame(data.waypoints[1].cf)
 
     local char = LocalPlayer.Character
-    if not char then return false, "Seu personagem não existe agora — tenta de novo depois de spawnar." end
+    if not char then
+        return false, "Seu personagem não existe agora — tenta de novo depois de spawnar."
+    end
 
     -- Archivable vem desligado por padrão em muitos personagens/jogos —
     -- com ele false, Clone() falha silenciosamente e devolve nil (sem
@@ -402,7 +470,9 @@ function TASRecorder:PrepareGhost(name)
     local previousArchivable = char.Archivable
     char.Archivable = true
 
-    local cloneOk, ghost = pcall(function() return char:Clone() end)
+    local cloneOk, ghost = pcall(function()
+        return char:Clone()
+    end)
 
     char.Archivable = previousArchivable
 
@@ -425,15 +495,23 @@ function TASRecorder:PrepareGhost(name)
             d.CanTouch = false -- não é mais "tocável" — o gatilho é por proximidade, ver abaixo
             d.Transparency = math.clamp(d.Transparency + 0.55, 0, 0.9)
         elseif d:IsA("Decal") or d:IsA("Texture") then
-            pcall(function() d.Transparency = math.clamp(d.Transparency + 0.55, 0, 0.9) end)
+            pcall(function()
+                d.Transparency = math.clamp(d.Transparency + 0.55, 0, 0.9)
+            end)
         end
     end
 
-    if ghostHumanoid then ghostHumanoid.WalkSpeed = 0 end -- marcador parado, não anda sozinho
+    if ghostHumanoid then
+        ghostHumanoid.WalkSpeed = 0
+    end -- marcador parado, não anda sozinho
 
-    if not ghost.PrimaryPart then ghost.PrimaryPart = ghostRoot end
+    if not ghost.PrimaryPart then
+        ghost.PrimaryPart = ghostRoot
+    end
     ghost.Parent = workspace
-    if ghost.PrimaryPart then ghost:PivotTo(startCFrame) end
+    if ghost.PrimaryPart then
+        ghost:PivotTo(startCFrame)
+    end
 
     -- Planta a pose exata (R6: Head/Torso/braços/pernas) capturada no
     -- instante em que a gravação começou, em vez da pose genérica que o
@@ -446,7 +524,9 @@ function TASRecorder:PrepareGhost(name)
         for partName, comps in pairs(data.startPose) do
             local part = ghost:FindFirstChild(partName)
             if part and part:IsA("BasePart") then
-                pcall(function() part.CFrame = ComponentsToCFrame(comps) end)
+                pcall(function()
+                    part.CFrame = ComponentsToCFrame(comps)
+                end)
             end
         end
     end
@@ -470,10 +550,16 @@ function TASRecorder:PrepareGhost(name)
     -- frame, em vez de depender do evento Touched (que com CanCollide
     -- false nem sempre dispara igual em todo executor).
     GhostProximityConn = RunService.Heartbeat:Connect(function()
-        if not TASRecorder.Settings.ReproduzirArmed then return end
-        if Playing or not GhostModel or not GhostModel.PrimaryPart then return end
+        if not TASRecorder.Settings.ReproduzirArmed then
+            return
+        end
+        if Playing or not GhostModel or not GhostModel.PrimaryPart then
+            return
+        end
         local root = GetRoot()
-        if not root then return end
+        if not root then
+            return
+        end
         if (root.Position - GhostModel.PrimaryPart.Position).Magnitude <= TRIGGER_RADIUS then
             TASRecorder:PlayRecording(GhostData)
         end
@@ -507,12 +593,16 @@ local function ReleaseControl()
 
     if OriginalWalkSpeed ~= nil then
         local h = GetHumanoid()
-        if h then h.WalkSpeed = OriginalWalkSpeed end
+        if h then
+            h.WalkSpeed = OriginalWalkSpeed
+        end
         OriginalWalkSpeed = nil
     end
 
     if LockedControls then
-        pcall(function() LockedControls:Enable() end)
+        pcall(function()
+            LockedControls:Enable()
+        end)
         LockedControls = nil
     end
 
@@ -525,26 +615,39 @@ function TASRecorder:StopPlayback()
     PlayToken = PlayToken + 1
     Playing = false
 
-    if PlayHeartbeatConn then PlayHeartbeatConn:Disconnect(); PlayHeartbeatConn = nil end
+    if PlayHeartbeatConn then
+        PlayHeartbeatConn:Disconnect()
+        PlayHeartbeatConn = nil
+    end
 
     local root = GetRoot()
-    if root then root.Anchored = false end -- devolve a física pro jogador
+    if root then
+        root.Anchored = false
+    end -- devolve a física pro jogador
 
     ReleaseControl()
 end
 
 function TASRecorder:PlayRecording(data)
-    if Playing then return false, "Já tem uma reprodução em andamento." end
-    if Recording then return false, "Termina a gravação atual antes de reproduzir." end
+    if Playing then
+        return false, "Já tem uma reprodução em andamento."
+    end
+    if Recording then
+        return false, "Termina a gravação atual antes de reproduzir."
+    end
     if not data or type(data.waypoints) ~= "table" or #data.waypoints < 2 then
         return false, "Gravação inválida."
     end
 
     local hum, root = GetHumanoid(), GetRoot()
-    if not hum or not root then return false, "Seu personagem não existe." end
+    if not hum or not root then
+        return false, "Seu personagem não existe."
+    end
 
     local waypoints = data.waypoints
-    if not data.cumDist then data.cumDist = BuildCumulativeDistance(waypoints) end
+    if not data.cumDist then
+        data.cumDist = BuildCumulativeDistance(waypoints)
+    end
     local totalDist = data.cumDist[#data.cumDist] or 0
     local totalTime = waypoints[#waypoints].t
 
@@ -587,7 +690,9 @@ function TASRecorder:PlayRecording(data)
     local lastAppliedState = nil
 
     PlayHeartbeatConn = RunService.Heartbeat:Connect(function()
-        if PlayToken ~= myToken then return end -- sessão velha, será desconectada
+        if PlayToken ~= myToken then
+            return
+        end -- sessão velha, será desconectada
 
         local h, r = GetHumanoid(), GetRoot()
         if not h or not r then
@@ -673,7 +778,10 @@ end
 function TASRecorder:Unload()
     self:StopRecording()
     self:RemoveGhost() -- já chama StopPlayback() por dentro
-    if CharacterRemovingConn then CharacterRemovingConn:Disconnect(); CharacterRemovingConn = nil end
+    if CharacterRemovingConn then
+        CharacterRemovingConn:Disconnect()
+        CharacterRemovingConn = nil
+    end
 end
 
 return TASRecorder
