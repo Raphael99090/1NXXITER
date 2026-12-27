@@ -19,6 +19,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check Luau formatting
-        uses: JohnnyMorganz/StyLua@v4
+        uses: JohnnyMorganz/stylua-action@v5
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.7.0
           args: --check src
